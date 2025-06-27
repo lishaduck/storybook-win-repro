@@ -1,4 +1,6 @@
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { sveltekit } from '@sveltejs/kit/vite';
+import path from 'node:path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -6,18 +8,22 @@ export default defineConfig({
 	test: {
 		projects: [
 			{
-				extends: './vite.config.ts',
+				plugins: [
+					storybookTest({
+						configDir: path.join(import.meta.dirname, '.storybook'),
+						storybookScript: 'pnpm exec storybook --ci'
+					})
+				],
 				test: {
-					name: 'client',
-					environment: 'browser',
+					// Enable browser mode
 					browser: {
 						enabled: true,
+						// Make sure to install Playwright
 						provider: 'playwright',
+						headless: true,
 						instances: [{ browser: 'chromium' }]
 					},
-					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
-					exclude: ['src/lib/server/**'],
-					setupFiles: ['./vitest-setup-client.ts']
+					setupFiles: ['./.storybook/vitest.setup.ts']
 				}
 			}
 		]
